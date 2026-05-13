@@ -5,7 +5,7 @@ import { db, Athlete, Trial, CoachNote, TrainingPlan } from "@/app/lib/db";
 import { BottomNav } from "@/components/BottomNav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Calendar, MapPin, Award, FileText, Plus, StickyNote, Download, ArrowLeft, Dumbbell, Loader2, Share2, Save, Target } from "lucide-react";
+import { Trophy, Calendar, MapPin, Award, FileText, Plus, StickyNote, Download, ArrowLeft, Dumbbell, Loader2, Share2, Save, Target, Zap } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
