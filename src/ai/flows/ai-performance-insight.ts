@@ -1,0 +1,72 @@
+'use server';
+/**
+ * @fileOverview An AI potential scout that analyzes athlete trial data to provide insights.
+ *
+ * - aiPerformanceInsight - A function that handles the AI analysis of an athlete's performance.
+ * - AiPerformanceInsightInput - The input type for the aiPerformanceInsight function.
+ * - AiPerformanceInsightOutput - The return type for the aiPerformanceInsight function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const TrialDataEntrySchema = z.object({
+  date: z.string().describe('The date of the trial in YYYY-MM-DD format.'),
+  type: z.string().describe('The type of trial (e.g., "sprint", "long_jump", "high_jump").'),
+  value: z.number().describe('The measured performance value for the trial.'),
+  unit: z.string().describe('The unit of measurement for the trial value (e.g., "seconds", "meters", "cm").'),
+});
+
+const AiPerformanceInsightInputSchema = z.object({
+  athleteName: z.string().describe('The name of the athlete.'),
+  sport: z.string().describe('The sport the athlete participates in (e.g., "Kabaddi", "Athletics").'),
+  trialData: z.array(TrialDataEntrySchema).describe('A list of trial performances for the athlete.'),
+});
+export type AiPerformanceInsightInput = z.infer<typeof AiPerformanceInsightInputSchema>;
+
+const AiPerformanceInsightOutputSchema = z.object({
+  strengths: z.array(z.string()).describe('A list of specific strengths identified from the athlete\'s trial data.'),
+  areasForImprovement: z.array(z.string()).describe('A list of specific areas where the athlete can improve.'),
+  overallAnalysis: z.string().describe('A detailed overall analysis of the athlete\'s talent profile.'),
+  suggestedDrills: z.array(z.string()).describe('A list of targeted drills to enhance the athlete\'s skills.'),
+});
+export type AiPerformanceInsightOutput = z.infer<typeof AiPerformanceInsightOutputSchema>;
+
+export async function aiPerformanceInsight(input: AiPerformanceInsightInput): Promise<AiPerformanceInsightOutput> {
+  return aiPerformanceInsightFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'aiPerformanceInsightPrompt',
+  input: {schema: AiPerformanceInsightInputSchema},
+  output: {schema: AiPerformanceInsightOutputSchema},
+  prompt: `You are an AI potential scout for young athletes. Your goal is to analyze the provided trial data for an athlete and identify their specific strengths and areas for improvement. You should also provide an overall talent profile analysis and suggest targeted drills.
+
+Athlete Name: {{{athleteName}}}
+Sport: {{{sport}}}
+
+Trial Data:
+{{#each trialData}}
+- Date: {{{date}}}, Type: {{{type}}}, Value: {{{value}}} {{{unit}}}
+{{/each}}
+
+Based on the above trial data, provide a detailed analysis focusing on:
+1.  **Strengths**: What are the athlete's standout abilities or best performances?
+2.  **Areas for Improvement**: Where does the athlete need to focus to get better?
+3.  **Overall Analysis**: A summary of their talent profile, considering their progress and potential.
+4.  **Suggested Drills**: Specific exercises or training methods to enhance their skills.
+
+Provide your response in JSON format according to the output schema. Ensure all fields are populated.`,
+});
+
+const aiPerformanceInsightFlow = ai.defineFlow(
+  {
+    name: 'aiPerformanceInsightFlow',
+    inputSchema: AiPerformanceInsightInputSchema,
+    outputSchema: AiPerformanceInsightOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);
