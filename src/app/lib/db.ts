@@ -20,9 +20,35 @@ export interface Trial {
   date: string;
 }
 
+export interface CoachNote {
+  id: string;
+  athleteId: string;
+  note: string;
+  date: string;
+}
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  content: string;
+  date: string;
+  category: 'Trial' | 'Selection' | 'Scouting';
+  location: string;
+}
+
+export interface Scholarship {
+  id: string;
+  title: string;
+  organization: string;
+  description: string;
+  deadline: string;
+  link: string;
+}
+
 const STORAGE_KEYS = {
   ATHLETES: 'kp_athletes',
   TRIALS: 'kp_trials',
+  NOTES: 'kp_notes',
 };
 
 // Seed Data
@@ -53,6 +79,25 @@ const MOCK_TRIALS: Trial[] = MOCK_ATHLETES.flatMap(a => [
   { id: `t-${a.id}-1`, athleteId: a.id, type: a.sport === 'Cricket' ? 'Bowling Speed' : 'Sprint 100m', value: a.sport === 'Cricket' ? 110 + Math.random() * 20 : 12 + Math.random() * 3, unit: a.sport === 'Cricket' ? 'km/h' : 's', date: new Date().toISOString() },
   { id: `t-${a.id}-2`, athleteId: a.id, type: a.sport === 'Cricket' ? 'Batting Score' : 'High Jump', value: a.sport === 'Cricket' ? 40 + Math.random() * 60 : 100 + Math.random() * 50, unit: a.sport === 'Cricket' ? 'runs' : 'cm', date: new Date().toISOString() },
 ]);
+
+export const MOCK_NEWS: NewsItem[] = [
+  { id: 'n1', title: 'National U-19 Cricket Selection', content: 'Open trials for national U-19 team starting next month in Mumbai.', date: '2024-06-15', category: 'Selection', location: 'Mumbai' },
+  { id: 'n2', title: 'Rural Kabaddi Talent Hunt', content: 'State sports authority is scouting for Kabaddi talent in Haryana districts.', date: '2024-07-01', category: 'Scouting', location: 'Haryana' },
+  { id: 'n3', title: 'District Athletics Meet 2024', content: 'Registration open for the upcoming district athletics championship.', date: '2024-05-20', category: 'Trial', location: 'Pune' },
+];
+
+export const MOCK_SCHOLARSHIPS: Scholarship[] = [
+  { id: 's1', title: 'TOPS Development Group', organization: 'SAI', description: 'Financial assistance for elite athletes preparing for Olympic games.', deadline: '2024-12-31', link: '#' },
+  { id: 's2', title: 'Eklavya Sports Scholarship', organization: 'State Board', description: 'Monthly stipend for students who excel in rural sports competitions.', deadline: '2024-08-15', link: '#' },
+  { id: 's3', title: 'Rural Talent Support Scheme', organization: 'NGO', description: 'Support for sports equipment and travel for district-level athletes.', deadline: '2024-09-30', link: '#' },
+];
+
+export const QUOTES = [
+  { en: "The harder you work, the harder it is to surrender.", hi: "आप जितनी कड़ी मेहनत करेंगे, हार मानना उतना ही कठिन होगा।" },
+  { en: "Gold medals aren't really made of gold. They're made of sweat, determination, and a hard-to-find alloy called guts.", hi: "स्वर्ण पदक वास्तव में सोने के नहीं बने होते। वे पसीने, दृढ़ संकल्प और साहस से बने होते हैं।" },
+  { en: "A trophy carries dust. Memories last forever.", hi: "ट्रॉफी पर धूल जम जाती है। यादें हमेशा के लिए रहती हैं।" },
+  { en: "Don't count the days, make the days count.", hi: "दिनों को मत गिनो, दिनों को सार्थक बनाओ।" },
+];
 
 export const db = {
   getAthletes: (): Athlete[] => {
@@ -86,6 +131,27 @@ export const db = {
     const trials = db.getTrials();
     trials.push(trial);
     localStorage.setItem(STORAGE_KEYS.TRIALS, JSON.stringify(trials));
+  },
+
+  saveBatchTrials: (newTrials: Trial[]) => {
+    const trials = db.getTrials();
+    const updated = [...trials, ...newTrials];
+    localStorage.setItem(STORAGE_KEYS.TRIALS, JSON.stringify(updated));
+  },
+
+  getNotes: (athleteId: string): CoachNote[] => {
+    if (typeof window === 'undefined') return [];
+    const data = localStorage.getItem(STORAGE_KEYS.NOTES);
+    if (!data) return [];
+    const notes: CoachNote[] = JSON.parse(data);
+    return notes.filter(n => n.athleteId === athleteId);
+  },
+
+  saveNote: (note: CoachNote) => {
+    const data = localStorage.getItem(STORAGE_KEYS.NOTES);
+    const notes: CoachNote[] = data ? JSON.parse(data) : [];
+    notes.push(note);
+    localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
   },
 
   getLeaderboard: (trialType: Trial['type']) => {
