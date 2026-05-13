@@ -1,10 +1,6 @@
 'use server';
 /**
  * @fileOverview A Genkit flow for generating personalized training drills based on an athlete's performance analysis.
- *
- * - suggestPersonalizedDrills - A function that handles the drill suggestion process.
- * - PersonalizedDrillSuggestionInput - The input type for the suggestPersonalizedDrills function.
- * - PersonalizedDrillSuggestionOutput - The return type for the suggestPersonalizedDrills function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -16,7 +12,7 @@ const PersonalizedDrillSuggestionInputSchema = z.object({
   performanceAnalysis: z
     .string()
     .describe(
-      "A detailed analysis of the athlete's performance, including strengths, weaknesses, and areas for improvement. This should be an AI-generated analysis."
+      "A detailed analysis of the athlete's performance."
     ),
 });
 export type PersonalizedDrillSuggestionInput = z.infer<typeof PersonalizedDrillSuggestionInputSchema>;
@@ -26,13 +22,13 @@ const PersonalizedDrillSuggestionOutputSchema = z.object({
     .array(
       z.object({
         name: z.string().describe('The name of the drill.'),
-        description: z.string().describe('A detailed description of how to perform the drill.'),
-        targetSkill: z.string().describe('The specific skill this drill aims to enhance.'),
-        reasoning: z.string().describe('Explanation of why this drill is recommended based on the athlete\'s analysis.'),
+        description: z.string().describe('How to perform the drill.'),
+        targetSkill: z.string().describe('Target skill.'),
+        reasoning: z.string().describe('Why this drill is recommended.'),
       })
     )
     .describe('An array of personalized training drills.'),
-  summary: z.string().describe('A brief summary of the overall drill recommendations.'),
+  summary: z.string().describe('A brief summary.'),
 });
 export type PersonalizedDrillSuggestionOutput = z.infer<typeof PersonalizedDrillSuggestionOutputSchema>;
 
@@ -44,17 +40,15 @@ export async function suggestPersonalizedDrills(
 
 const personalizedDrillPrompt = ai.definePrompt({
   name: 'personalizedDrillPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: PersonalizedDrillSuggestionInputSchema},
   output: {schema: PersonalizedDrillSuggestionOutputSchema},
-  prompt: `You are an expert sports coach specializing in developing young athletes. Your task is to recommend personalized training drills based on an athlete's performance analysis.
+  prompt: `You are an expert sports coach. Recommend 3 personalized training drills based on this analysis for an athlete in {{{sport}}}.
 
 Athlete Name: {{{athleteName}}}
-Sport: {{{sport}}}
+Analysis: {{{performanceAnalysis}}}
 
-Performance Analysis:
-{{{performanceAnalysis}}}
-
-Based on the provided performance analysis, generate a list of 3-5 personalized training drills specifically designed to enhance the athlete's skills and address their weaknesses in {{{sport}}}. For each drill, include a name, a detailed description, the specific skill it targets, and a clear reasoning for its recommendation. Finally, provide a brief summary of your overall recommendations.`,
+Assume NO specialized equipment is available, only an open ground.`,
 });
 
 const personalizedDrillSuggestionFlow = ai.defineFlow(
@@ -70,7 +64,7 @@ const personalizedDrillSuggestionFlow = ai.defineFlow(
       return output;
     } catch (error: any) {
       console.error('AI Personalized Drill Error:', error);
-      throw error;
+      throw new Error('Could not generate drills at this time. Please try again later.');
     }
   }
 );

@@ -38,9 +38,10 @@ export async function aiPerformanceInsight(input: AiPerformanceInsightInput): Pr
 
 const prompt = ai.definePrompt({
   name: 'aiPerformanceInsightPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: AiPerformanceInsightInputSchema},
   output: {schema: AiPerformanceInsightOutputSchema},
-  prompt: `You are an AI potential scout for young athletes. Your goal is to analyze the provided trial data for an athlete and identify their specific strengths and areas for improvement. You should also provide an overall talent profile analysis and suggest targeted drills.
+  prompt: `You are an AI potential scout for young athletes in rural India. Your goal is to analyze the provided trial data for an athlete and identify their specific strengths and areas for improvement.
 
 Athlete Name: {{{athleteName}}}
 Sport: {{{sport}}}
@@ -51,12 +52,12 @@ Trial Data:
 {{/each}}
 
 Based on the above trial data, provide a detailed analysis focusing on:
-1.  **Strengths**: What are the athlete's standout abilities or best performances?
-2.  **Areas for Improvement**: Where does the athlete need to focus to get better?
-3.  **Overall Analysis**: A summary of their talent profile, considering their progress and potential.
-4.  **Suggested Drills**: Specific exercises or training methods to enhance their skills.
+1.  **Strengths**: What are the athlete's standout abilities?
+2.  **Areas for Improvement**: Where does the athlete need to focus?
+3.  **Overall Analysis**: A summary of their talent profile.
+4.  **Suggested Drills**: Specific exercises (assuming no equipment, just open ground) to enhance their skills.
 
-Provide your response in JSON format according to the output schema. Ensure all fields are populated.`,
+Provide your response in JSON format.`,
 });
 
 const aiPerformanceInsightFlow = ai.defineFlow(
@@ -72,7 +73,7 @@ const aiPerformanceInsightFlow = ai.defineFlow(
       return output;
     } catch (error: any) {
       console.error('AI Performance Insight Error:', error);
-      throw error;
+      throw new Error('The AI scouting service is temporarily unavailable. Please try again in 10 seconds.');
     }
   }
 );

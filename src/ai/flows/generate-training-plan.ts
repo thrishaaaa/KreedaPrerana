@@ -1,10 +1,6 @@
 'use server';
 /**
  * @fileOverview A Genkit flow for generating personalized training plans for athletes.
- *
- * - generateTrainingPlan - A function that creates a week-by-week training schedule.
- * - TrainingPlanInput - The input schema for the generator.
- * - TrainingPlanOutput - The output schema containing the plain text plan.
  */
 
 import { ai } from '@/ai/genkit';
@@ -31,9 +27,10 @@ export async function generateTrainingPlan(input: TrainingPlanInput): Promise<Tr
 
 const trainingPlanPrompt = ai.definePrompt({
   name: 'trainingPlanPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: TrainingPlanInputSchema },
   output: { schema: TrainingPlanOutputSchema },
-  prompt: `You are an expert sports coach helping young athletes in rural India. Generate a simple, personalized week-by-week training plan for {{{athleteName}}}.
+  prompt: `You are an expert sports coach. Generate a simple, personalized week-by-week training plan for {{{athleteName}}}.
 
 Sport: {{{sport}}}
 Goal: Improve from {{{currentPerformance}}} to {{{targetPerformance}}}
@@ -41,14 +38,10 @@ Duration: {{{weeks}}} weeks
 Frequency: {{{daysPerWeek}}} days per week
 
 Requirements:
-- Structure the plan by Week (e.g., Week 1, Week 2).
-- For each training day, provide a Warm-up, a Specific Drill, and a Cool-down.
-- Provide simple 1-2 line instructions for each drill.
+- Structure by Week.
+- Provide a Warm-up, a Specific Drill, and a Cool-down for each day.
 - Assume ONLY an open ground for training. NO specialized equipment.
-- Keep the output as clear plain text.
-- Be encouraging and focus on fundamental skill and speed development.
-
-Include a short encouraging intro and a safety reminder at the end.`,
+- Keep the output as clear plain text.`,
 });
 
 const generateTrainingPlanFlow = ai.defineFlow(
@@ -66,11 +59,10 @@ const generateTrainingPlanFlow = ai.defineFlow(
       return output;
     } catch (error: any) {
       console.error('Genkit Error:', error);
-      const isCapacityIssue = error.message?.includes('503') || error.message?.includes('429');
-      const isModelIssue = error.message?.includes('404') || error.message?.includes('not found');
+      const isTransient = error.message?.includes('503') || error.message?.includes('404') || error.message?.includes('429');
       
-      if (isCapacityIssue || isModelIssue) {
-        throw new Error('The AI service is currently under high demand or adjusting. Please wait 10 seconds and try again.');
+      if (isTransient) {
+        throw new Error('The AI service is currently adjusting capacity. Please wait 10 seconds and try again.');
       }
       throw error;
     }

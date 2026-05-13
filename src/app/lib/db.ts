@@ -78,7 +78,6 @@ const STORAGE_KEYS = {
   PLANS: 'kp_training_plans',
 };
 
-// Seed Data - Exactly 10 per core sport as requested
 const MOCK_ATHLETES: Athlete[] = [
   // Cricket (10)
   { id: 'c1', name: 'Arjun Singh', age: 15, sport: 'Cricket', school: 'Rampur High', createdAt: new Date().toISOString() },
@@ -145,7 +144,7 @@ export const LEGENDARY_STORIES: SuccessStory[] = [
     origin: 'Khandra, Haryana',
     sport: 'Javelin Throw',
     achievement: 'Olympic Gold Medalist',
-    story: 'Hailing from a small village in Panipat, Neeraj took up javelin to lose weight. With limited facilities but immense grit, he became the first Indian track and field athlete to win an Olympic gold, proving that rural roots can lead to global peaks.',
+    story: 'Hailing from a small village in Panipat, Neeraj took up javelin to lose weight. With limited facilities but immense grit, he became the first Indian track and field athlete to win an Olympic gold.',
     imageSeed: '101'
   },
   {
@@ -154,7 +153,7 @@ export const LEGENDARY_STORIES: SuccessStory[] = [
     origin: 'Dhing, Assam',
     sport: 'Athletics (Sprinting)',
     achievement: 'First Indian Track Gold at IAAF',
-    story: 'Known as the "Dhing Express," Hima used to run on muddy rice fields in her village. Her lightning speed took her from rural Assam to the international stage, where she won the 400m gold at the World U20 Championships.',
+    story: 'Known as the "Dhing Express," Hima used to run on muddy rice fields in her village. Her lightning speed took her from rural Assam to the international stage.',
     imageSeed: '102'
   },
   {
@@ -163,7 +162,7 @@ export const LEGENDARY_STORIES: SuccessStory[] = [
     origin: 'Khudan, Haryana',
     sport: 'Wrestling',
     achievement: 'Olympic Bronze & World Champion',
-    story: 'Starting his journey in a local "akhada" in Jhajjar, Bajrang’s family shifted bases and made sacrifices to support his training. His relentless determination in traditional mud pits eventually led him to the Olympic podium in Tokyo.',
+    story: 'Starting his journey in a local "akhada" in Jhajjar, Bajrang’s family shifted bases and made sacrifices to support his training.',
     imageSeed: '103'
   },
   {
@@ -172,7 +171,7 @@ export const LEGENDARY_STORIES: SuccessStory[] = [
     origin: 'Nongpok Kakching, Manipur',
     sport: 'Weightlifting',
     achievement: 'Olympic Silver Medalist',
-    story: 'As a child, Mirabai used to carry heavy bundles of firewood in her hilly village. This natural strength, combined with professional training, helped her lift the weight of a billion dreams to win silver at the Tokyo Olympics.',
+    story: 'As a child, Mirabai used to carry heavy bundles of firewood in her hilly village. This natural strength helped her lift the weight of a billion dreams.',
     imageSeed: '104'
   },
   {
@@ -181,7 +180,7 @@ export const LEGENDARY_STORIES: SuccessStory[] = [
     origin: 'Chaka Gopalpur, Odisha',
     sport: 'Athletics (Sprinting)',
     achievement: 'National 100m Record Holder',
-    story: 'Coming from a family of weavers in a small Odisha village, Dutee overcame extreme poverty and personal hurdles to become India’s fastest woman. Her story is a testament to the power of resilience against all odds.',
+    story: 'Coming from a family of weavers in a small Odisha village, Dutee overcame extreme poverty and personal hurdles to become India’s fastest woman.',
     imageSeed: '105'
   }
 ];
