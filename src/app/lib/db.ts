@@ -1,4 +1,3 @@
-
 "use client";
 
 export type Sport = 'Cricket' | 'Kabaddi' | 'Athletics' | 'Wrestling' | 'Kho-Kho' | 'Yoga' | 'Weightlifting' | 'Javelin';
@@ -26,6 +25,13 @@ export interface CoachNote {
   athleteId: string;
   note: string;
   date: string;
+}
+
+export interface TrainingPlan {
+  id: string;
+  athleteId: string;
+  planText: string;
+  createdAt: string;
 }
 
 export interface NewsItem {
@@ -69,6 +75,7 @@ const STORAGE_KEYS = {
   TRIALS: 'kp_trials',
   NOTES: 'kp_notes',
   ALUMNI: 'kp_alumni',
+  PLANS: 'kp_training_plans',
 };
 
 // Seed Data
@@ -213,6 +220,21 @@ export const db = {
     const all = db.getAlumni();
     all.unshift(alumni);
     localStorage.setItem(STORAGE_KEYS.ALUMNI, JSON.stringify(all));
+  },
+
+  getTrainingPlans: (athleteId: string): TrainingPlan[] => {
+    if (typeof window === 'undefined') return [];
+    const data = localStorage.getItem(STORAGE_KEYS.PLANS);
+    if (!data) return [];
+    const plans: TrainingPlan[] = JSON.parse(data);
+    return plans.filter(p => p.athleteId === athleteId);
+  },
+
+  saveTrainingPlan: (plan: TrainingPlan) => {
+    const data = localStorage.getItem(STORAGE_KEYS.PLANS);
+    const plans: TrainingPlan[] = data ? JSON.parse(data) : [];
+    plans.push(plan);
+    localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
   },
 
   getLeaderboard: (trialType: Trial['type']) => {

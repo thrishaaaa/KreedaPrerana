@@ -1,27 +1,44 @@
 "use client";
 
 import { useEffect, useState, useMemo, use } from "react";
-import { db, Athlete, Trial, CoachNote } from "@/app/lib/db";
+import { db, Athlete, Trial, CoachNote, TrainingPlan } from "@/app/lib/db";
 import { BottomNav } from "@/components/BottomNav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Trophy, Calendar, MapPin, Award, FileText, Plus, StickyNote, Download, ArrowLeft } from "lucide-react";
+import { Trophy, Calendar, MapPin, Award, FileText, Plus, StickyNote, Download, ArrowLeft, Dumbbell, Loader2, Share2, Save, Target } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { generateTrainingPlan } from "@/ai/flows/generate-training-plan";
 
 export default function AthleteDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const id = resolvedParams.id;
   const { toast } = useToast();
+  
   const [athlete, setAthlete] = useState<Athlete | null>(null);
   const [trials, setTrials] = useState<Trial[]>([]);
   const [notes, setNotes] = useState<CoachNote[]>([]);
+  const [plans, setPlans] = useState<TrainingPlan[]>([]);
+  
+  // UI States
   const [newNote, setNewNote] = useState("");
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isPlanOpen, setIsPlanOpen] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  
+  // Plan Generator Inputs
+  const [currentMetric, setCurrentMetric] = useState("");
+  const [targetMetric, setTargetMetric] = useState("");
+  const [weeks, setWeeks] = useState("4");
+  const [daysPerWeek, setDaysPerWeek] = useState("3");
+  const [generatedPlan, setGeneratedPlan] = useState<string | null>(null);
 
   useEffect(() => {
     const athletes = db.getAthletes();
@@ -30,6 +47,13 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
       setAthlete(found);
       setTrials(db.getTrials(found.id));
       setNotes(db.getNotes(found.id));
+      setPlans(db.getTrainingPlans(found.id));
+      
+      // Default current metric if available
+      const lastTrial = db.getTrials(found.id).slice(-1)[0];
+      if (lastTrial) {
+        setCurrentMetric(`${lastTrial.value}${lastTrial.unit}`);
+      }
     }
   }, [id]);
 
@@ -66,6 +90,47 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
     toast({ title: "Note saved", description: "Your private observation has been added." });
   };
 
+  const handleGeneratePlan = async () => {
+    if (!athlete || !currentMetric || !targetMetric) return;
+    setGenerating(true);
+    setGeneratedPlan(null);
+    try {
+      const response = await generateTrainingPlan({
+        athleteName: athlete.name,
+        sport: athlete.sport,
+        currentPerformance: currentMetric,
+        targetPerformance: targetMetric,
+        weeks: parseInt(weeks),
+        daysPerWeek: parseInt(daysPerWeek)
+      });
+      setGeneratedPlan(response.planText);
+    } catch (error) {
+      console.error(error);
+      toast({ title: "Error", description: "Could not generate training plan.", variant: "destructive" });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleSavePlan = () => {
+    if (!generatedPlan || !athlete) return;
+    const newPlan: TrainingPlan = {
+      id: Math.random().toString(36).substring(7),
+      athleteId: athlete.id,
+      planText: generatedPlan,
+      createdAt: new Date().toISOString(),
+    };
+    db.saveTrainingPlan(newPlan);
+    setPlans([newPlan, ...plans]);
+    toast({ title: "Plan Saved", description: "The training schedule is now in the athlete profile." });
+  };
+
+  const handleSharePlan = () => {
+    if (!generatedPlan) return;
+    const text = `Training Plan for ${athlete?.name}:\n\n${generatedPlan}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  };
+
   const handlePrintReport = () => {
     window.print();
   };
@@ -94,66 +159,139 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
 
       <div className="px-4 -mt-6 space-y-6">
         {/* Quick Actions */}
-        <div className="flex gap-2 print:hidden">
-          <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
-            <DialogTrigger asChild>
-              <Button className="flex-1 gap-2 h-12 font-headline">
-                <FileText className="h-4 w-4" /> REPORT CARD
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-[95vw] h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Athlete Performance Summary</DialogTitle>
-              </DialogHeader>
-              <div id="report-card" className="p-6 bg-white text-black space-y-6 rounded-lg border-2 border-black">
-                <div className="text-center space-y-1 border-b pb-4">
-                  <h2 className="text-2xl font-bold uppercase tracking-tighter">KREEDAPRERANA REPORT CARD</h2>
-                  <p className="text-sm font-medium">Official Talent Scouting Document</p>
-                </div>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="font-bold uppercase text-[10px] text-gray-500">Athlete Name</p>
-                    <p className="font-bold text-lg">{athlete.name}</p>
+        <div className="flex flex-col gap-3 print:hidden">
+          <div className="flex gap-2">
+            <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
+              <DialogTrigger asChild>
+                <Button className="flex-1 gap-2 h-12 font-headline">
+                  <FileText className="h-4 w-4" /> REPORT CARD
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-[95vw] h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Athlete Performance Summary</DialogTitle>
+                </DialogHeader>
+                <div id="report-card" className="p-6 bg-white text-black space-y-6 rounded-lg border-2 border-black">
+                  <div className="text-center space-y-1 border-b pb-4">
+                    <h2 className="text-2xl font-bold uppercase tracking-tighter">KREEDAPRERANA REPORT CARD</h2>
+                    <p className="text-sm font-medium">Official Talent Scouting Document</p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-bold uppercase text-[10px] text-gray-500">Sport / Category</p>
-                    <p className="font-bold text-lg">{athlete.sport}</p>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-bold border-b text-xs uppercase">Recent Metrics</h3>
-                  {trials.slice(-3).map(t => (
-                    <div key={t.id} className="flex justify-between text-sm py-1">
-                      <span>{t.type} ({new Date(t.date).toLocaleDateString()})</span>
-                      <span className="font-bold">{t.value}{t.unit}</span>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="font-bold uppercase text-[10px] text-gray-500">Athlete Name</p>
+                      <p className="font-bold text-lg">{athlete.name}</p>
                     </div>
-                  ))}
-                </div>
-                <div className="space-y-2">
-                  <h3 className="font-bold border-b text-xs uppercase">Achievements</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {badges.map((b, i) => (
-                      <span key={i} className="text-[10px] font-bold bg-gray-100 px-2 py-1 rounded">✓ {b.name}</span>
+                    <div className="text-right">
+                      <p className="font-bold uppercase text-[10px] text-gray-500">Sport / Category</p>
+                      <p className="font-bold text-lg">{athlete.sport}</p>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="font-bold border-b text-xs uppercase">Recent Metrics</h3>
+                    {trials.slice(-3).map(t => (
+                      <div key={t.id} className="flex justify-between text-sm py-1">
+                        <span>{t.type} ({new Date(t.date).toLocaleDateString()})</span>
+                        <span className="font-bold">{t.value}{t.unit}</span>
+                      </div>
                     ))}
                   </div>
+                  <div className="space-y-2">
+                    <h3 className="font-bold border-b text-xs uppercase">Achievements</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {badges.map((b, i) => (
+                        <span key={i} className="text-[10px] font-bold bg-gray-100 px-2 py-1 rounded">✓ {b.name}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="pt-8 text-center text-[10px] text-gray-400 border-t">
+                    Generated on {new Date().toLocaleDateString()} via KreedaPrerana App
+                  </div>
                 </div>
-                <div className="pt-8 text-center text-[10px] text-gray-400 border-t">
-                  Generated on {new Date().toLocaleDateString()} via KreedaPrerana App
+                <DialogFooter>
+                  <Button onClick={handlePrintReport} className="w-full gap-2">
+                    <Download className="h-4 w-4" /> PRINT / DOWNLOAD PDF
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <Link href={`/batch-entry?sport=${athlete.sport}`} className="flex-1">
+              <Button variant="outline" className="w-full gap-2 h-12 font-headline">
+                <Plus className="h-4 w-4" /> BATCH ENTRY
+              </Button>
+            </Link>
+          </div>
+
+          <Dialog open={isPlanOpen} onOpenChange={setIsPlanOpen}>
+            <DialogTrigger asChild>
+              <Button variant="secondary" className="w-full gap-2 h-12 font-headline bg-primary/10 text-primary hover:bg-primary/20">
+                <Dumbbell className="h-4 w-4" /> GENERATE TRAINING PLAN
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-[95vw] max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Training Plan Generator</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Current Mark</Label>
+                    <Input placeholder="e.g. 15.2s" value={currentMetric} onChange={e => setCurrentMetric(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Target Mark</Label>
+                    <Input placeholder="e.g. 14.0s" value={targetMetric} onChange={e => setTargetMetric(e.target.value)} />
+                  </div>
                 </div>
-              </div>
-              <DialogFooter>
-                <Button onClick={handlePrintReport} className="w-full gap-2">
-                  <Download className="h-4 w-4" /> PRINT / DOWNLOAD PDF
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Plan Duration</Label>
+                    <Select value={weeks} onValueChange={setWeeks}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="2">2 Weeks</SelectItem>
+                        <SelectItem value="4">4 Weeks</SelectItem>
+                        <SelectItem value="6">6 Weeks</SelectItem>
+                        <SelectItem value="8">8 Weeks</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Days Per Week</Label>
+                    <Select value={daysPerWeek} onValueChange={setDaysPerWeek}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="3">3 Days</SelectItem>
+                        <SelectItem value="4">4 Days</SelectItem>
+                        <SelectItem value="5">5 Days</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <Button className="w-full h-12" onClick={handleGeneratePlan} disabled={generating || !currentMetric || !targetMetric}>
+                  {generating ? <Loader2 className="animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+                  {generating ? "GENERATING..." : "CREATE PLAN"}
                 </Button>
-              </DialogFooter>
+
+                {generatedPlan && (
+                  <div className="mt-6 space-y-4">
+                    <div className="bg-secondary/30 p-4 rounded-lg border text-xs whitespace-pre-wrap leading-relaxed font-mono">
+                      {generatedPlan}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="outline" className="flex-1 gap-2" onClick={handleSavePlan}>
+                        <Save className="h-4 w-4" /> SAVE TO PROFILE
+                      </Button>
+                      <Button variant="outline" className="flex-1 gap-2" onClick={handleSharePlan}>
+                        <Share2 className="h-4 w-4" /> WHATSAPP
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </DialogContent>
           </Dialog>
-
-          <Link href={`/batch-entry?sport=${athlete.sport}`} className="flex-1 print:hidden">
-            <Button variant="outline" className="w-full gap-2 h-12 font-headline">
-              <Plus className="h-4 w-4" /> BATCH ENTRY
-            </Button>
-          </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
@@ -174,6 +312,50 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
             </CardContent>
           </Card>
         </div>
+
+        {/* Training Plans Section */}
+        {plans.length > 0 && (
+          <section className="space-y-4 print:hidden">
+            <h2 className="text-lg font-headline font-bold flex items-center gap-2 px-1">
+              <Dumbbell className="h-5 w-5 text-primary" /> Active Training Plans
+            </h2>
+            <div className="space-y-3">
+              {plans.map((plan) => (
+                <Card key={plan.id} className="bg-card">
+                  <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between">
+                    <CardTitle className="text-xs font-bold uppercase text-muted-foreground">
+                      Generated on {new Date(plan.createdAt).toLocaleDateString()}
+                    </CardTitle>
+                    <Button variant="ghost" size="icon" onClick={() => {
+                      const text = `Training Plan for ${athlete?.name}:\n\n${plan.planText}`;
+                      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                    }}>
+                      <Share2 className="h-4 w-4" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="p-4 pt-0">
+                    <p className="text-[10px] whitespace-pre-wrap font-mono line-clamp-4 overflow-hidden">
+                      {plan.planText}
+                    </p>
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button variant="link" className="h-auto p-0 text-[10px] uppercase font-bold mt-2">View Full Plan</Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-[95vw] max-h-[80vh] overflow-y-auto">
+                        <DialogHeader>
+                          <DialogTitle>Training Plan Details</DialogTitle>
+                        </DialogHeader>
+                        <div className="text-xs whitespace-pre-wrap font-mono py-4">
+                          {plan.planText}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Coach Notes Section */}
         <section className="space-y-4 print:hidden">
