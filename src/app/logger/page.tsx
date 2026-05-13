@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { db, Athlete, Trial, Sport } from "@/app/lib/db";
+import { db, Athlete, Trial } from "@/app/lib/db";
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Play, Pause, RotateCcw, Save, Timer, Ruler } from "lucide-react";
+import { Play, Pause, RotateCcw, Save, Timer, Ruler, Target } from "lucide-react";
 
 type TrialType = Trial['type'];
 
@@ -17,7 +17,7 @@ export default function LoggerPage() {
   const { toast } = useToast();
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [selectedAthleteId, setSelectedAthleteId] = useState<string>("");
-  const [trialType, setTrialType] = useState<TrialType>('Sprint 100m');
+  const [trialType, setTrialType] = useState<TrialType>('Bowling Speed');
   const [manualValue, setManualValue] = useState("");
 
   // Stopwatch state
@@ -61,7 +61,10 @@ export default function LoggerPage() {
       unit = "s";
     } else {
       finalValue = parseFloat(manualValue);
-      unit = "cm";
+      unit = trialType === 'Bowling Speed' ? 'km/h' : 'runs';
+      if (trialType === 'High Jump' || trialType === 'Long Jump' || trialType === 'Vertical Leap') {
+        unit = 'cm';
+      }
     }
 
     if (isNaN(finalValue) || finalValue <= 0) {
@@ -81,7 +84,6 @@ export default function LoggerPage() {
     db.saveTrial(newTrial);
     toast({ title: "Saved!", description: `Recorded ${finalValue}${unit} for athlete.` });
     
-    // Reset inputs
     resetTimer();
     setManualValue("");
   };
@@ -92,7 +94,7 @@ export default function LoggerPage() {
     <div className="p-4 space-y-6">
       <header className="py-4">
         <h1 className="text-2xl font-headline font-bold">Trial Logger</h1>
-        <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Precise Performance Logging</p>
+        <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Cricket & Rural Sports Metrics</p>
       </header>
 
       <Card className="bg-secondary/20 border-none">
@@ -118,10 +120,12 @@ export default function LoggerPage() {
                 <SelectValue placeholder="Trial type" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="Bowling Speed">Bowling Speed (km/h)</SelectItem>
+                <SelectItem value="Batting Score">Batting Score (Runs)</SelectItem>
+                <SelectItem value="Sprint 20m">Sprint 20m (Running between wickets)</SelectItem>
                 <SelectItem value="Sprint 100m">Sprint 100m</SelectItem>
                 <SelectItem value="High Jump">High Jump</SelectItem>
                 <SelectItem value="Long Jump">Long Jump</SelectItem>
-                <SelectItem value="Vertical Leap">Vertical Leap</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -156,8 +160,10 @@ export default function LoggerPage() {
         <Card className="bg-card border-2 border-accent/20">
           <CardContent className="p-8 space-y-4">
             <div className="flex flex-col items-center gap-2">
-              <Ruler className="h-8 w-8 text-accent" />
-              <Label className="font-headline text-lg">Measure Result (cm)</Label>
+              {trialType === 'Bowling Speed' ? <Target className="h-8 w-8 text-accent" /> : <Ruler className="h-8 w-8 text-accent" />}
+              <Label className="font-headline text-lg">
+                {trialType === 'Bowling Speed' ? 'Speed (km/h)' : trialType === 'Batting Score' ? 'Score (Runs)' : 'Result (cm)'}
+              </Label>
             </div>
             <Input 
               type="number" 

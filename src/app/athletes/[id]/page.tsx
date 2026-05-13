@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
-import { useParams } from "next/navigation";
+import { useEffect, useState, useMemo, use } from "react";
 import { db, Athlete, Trial } from "@/app/lib/db";
 import { BottomNav } from "@/components/BottomNav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 import { Trophy, Calendar, MapPin, Award } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
 
-export default function AthleteDetailPage() {
-  const { id } = useParams();
+export default function AthleteDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const resolvedParams = use(params);
+  const id = resolvedParams.id;
   const [athlete, setAthlete] = useState<Athlete | null>(null);
   const [trials, setTrials] = useState<Trial[]>([]);
 
@@ -38,8 +36,8 @@ export default function AthleteDetailPage() {
   const badges = useMemo(() => {
     const earned = [];
     if (trials.length > 0) earned.push({ name: "Rookie Logger", description: "First trial recorded" });
-    if (trials.some(t => t.type === 'Sprint 100m' && t.value < 13)) earned.push({ name: "District Level Ready", description: "Sprint < 13s" });
-    if (trials.some(t => t.type === 'High Jump' && t.value > 120)) earned.push({ name: "High Flyer", description: "Jump > 120cm" });
+    if (trials.some(t => t.type === 'Bowling Speed' && t.value > 120)) earned.push({ name: "Speedster", description: "Bowl > 120km/h" });
+    if (trials.some(t => t.type === 'Batting Score' && t.value > 50)) earned.push({ name: "Half-Centurion", description: "Batting > 50 runs" });
     if (trials.length >= 10) earned.push({ name: "Dedicated Athlete", description: "10+ trials recorded" });
     return earned;
   }, [trials]);
@@ -64,17 +62,17 @@ export default function AthleteDetailPage() {
         <div className="grid grid-cols-2 gap-4">
           <Card>
             <CardContent className="p-4 flex flex-col items-center">
-              <span className="text-[10px] uppercase text-muted-foreground font-bold">Best Sprint</span>
+              <span className="text-[10px] uppercase text-muted-foreground font-bold">Best Performance</span>
               <span className="text-xl font-headline font-bold text-primary">
-                {trials.filter(t => t.type === 'Sprint 100m').sort((a, b) => a.value - b.value)[0]?.value || '--'}s
+                {trials.length > 0 ? Math.max(...trials.map(t => t.value)) : '--'}
               </span>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 flex flex-col items-center">
-              <span className="text-[10px] uppercase text-muted-foreground font-bold">Best Jump</span>
+              <span className="text-[10px] uppercase text-muted-foreground font-bold">Trials Count</span>
               <span className="text-xl font-headline font-bold text-accent">
-                {trials.filter(t => t.type === 'High Jump').sort((a, b) => b.value - a.value)[0]?.value || '--'}cm
+                {trials.length}
               </span>
             </CardContent>
           </Card>
