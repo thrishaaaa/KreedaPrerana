@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 
 const TrialDataEntrySchema = z.object({
   date: z.string().describe('The date of the trial in YYYY-MM-DD format.'),
@@ -38,7 +39,7 @@ export async function aiPerformanceInsight(input: AiPerformanceInsightInput): Pr
 
 const prompt = ai.definePrompt({
   name: 'aiPerformanceInsightPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: AiPerformanceInsightInputSchema},
   output: {schema: AiPerformanceInsightOutputSchema},
   prompt: `You are an AI potential scout for young athletes in rural India. Your goal is to analyze the provided trial data for an athlete and identify their specific strengths and areas for improvement.
@@ -73,7 +74,11 @@ const aiPerformanceInsightFlow = ai.defineFlow(
       return output;
     } catch (error: any) {
       console.error('AI Performance Insight Error:', error);
-      throw new Error('The AI scouting service is temporarily unavailable. Please try again in 10 seconds.');
+      const isTransient = error.message?.includes('503') || error.message?.includes('404') || error.message?.includes('429');
+      if (isTransient) {
+        throw new Error('The AI scouting service is currently adjusting capacity. Please wait 10 seconds and try again.');
+      }
+      throw new Error('The AI scouting service is temporarily unavailable. Please try again.');
     }
   }
 );

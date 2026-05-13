@@ -5,6 +5,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 
 const PersonalizedDrillSuggestionInputSchema = z.object({
   athleteName: z.string().describe("The name of the athlete."),
@@ -40,7 +41,7 @@ export async function suggestPersonalizedDrills(
 
 const personalizedDrillPrompt = ai.definePrompt({
   name: 'personalizedDrillPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: googleAI.model('gemini-1.5-flash'),
   input: {schema: PersonalizedDrillSuggestionInputSchema},
   output: {schema: PersonalizedDrillSuggestionOutputSchema},
   prompt: `You are an expert sports coach. Recommend 3 personalized training drills based on this analysis for an athlete in {{{sport}}}.
@@ -64,6 +65,10 @@ const personalizedDrillSuggestionFlow = ai.defineFlow(
       return output;
     } catch (error: any) {
       console.error('AI Personalized Drill Error:', error);
+      const isTransient = error.message?.includes('503') || error.message?.includes('404') || error.message?.includes('429');
+      if (isTransient) {
+        throw new Error('The AI service is currently adjusting capacity. Please wait 10 seconds and try again.');
+      }
       throw new Error('Could not generate drills at this time. Please try again later.');
     }
   }

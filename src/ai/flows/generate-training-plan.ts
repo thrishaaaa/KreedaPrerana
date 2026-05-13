@@ -5,6 +5,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import { googleAI } from '@genkit-ai/google-genai';
 
 const TrainingPlanInputSchema = z.object({
   athleteName: z.string(),
@@ -27,7 +28,7 @@ export async function generateTrainingPlan(input: TrainingPlanInput): Promise<Tr
 
 const trainingPlanPrompt = ai.definePrompt({
   name: 'trainingPlanPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: googleAI.model('gemini-1.5-flash'),
   input: { schema: TrainingPlanInputSchema },
   output: { schema: TrainingPlanOutputSchema },
   prompt: `You are an expert sports coach. Generate a simple, personalized week-by-week training plan for {{{athleteName}}}.
