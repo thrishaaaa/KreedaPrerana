@@ -104,9 +104,16 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
         daysPerWeek: parseInt(daysPerWeek)
       });
       setGeneratedPlan(response.planText);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast({ title: "Error", description: "Could not generate training plan.", variant: "destructive" });
+      const isOverloaded = error.message?.includes("503") || error.message?.includes("high demand");
+      toast({ 
+        title: "Generation Failed", 
+        description: isOverloaded 
+          ? "The AI service is currently busy. Please wait a few moments and try again." 
+          : "Could not generate training plan. Please check your connection.", 
+        variant: "destructive" 
+      });
     } finally {
       setGenerating(false);
     }
@@ -270,7 +277,7 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
                 </div>
 
                 <Button className="w-full h-12" onClick={handleGeneratePlan} disabled={generating || !currentMetric || !targetMetric}>
-                  {generating ? <Loader2 className="animate-spin" /> : <Zap className="h-4 w-4 mr-2" />}
+                  {generating ? <Loader2 className="animate-spin h-4 w-4" /> : <Zap className="h-4 w-4 mr-2" />}
                   {generating ? "GENERATING..." : "CREATE PLAN"}
                 </Button>
 
