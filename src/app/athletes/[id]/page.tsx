@@ -106,12 +106,17 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
       setGeneratedPlan(response.planText);
     } catch (error: any) {
       console.error(error);
-      const isOverloaded = error.message?.includes("503") || error.message?.includes("high demand");
+      const errorMessage = error.message || "";
+      const isOverloaded = errorMessage.includes("503") || errorMessage.includes("high demand");
+      const isNotFound = errorMessage.includes("404") || errorMessage.includes("not found");
+      
+      let description = "Could not generate training plan. Please check your connection.";
+      if (isOverloaded) description = "The AI service is currently busy. Please wait a few moments and try again.";
+      if (isNotFound) description = "The training generator is undergoing maintenance. Please try again later.";
+
       toast({ 
         title: "Generation Failed", 
-        description: isOverloaded 
-          ? "The AI service is currently busy. Please wait a few moments and try again." 
-          : "Could not generate training plan. Please check your connection.", 
+        description, 
         variant: "destructive" 
       });
     } finally {
@@ -146,7 +151,6 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="pb-24">
-      {/* Detail View Header */}
       <div className="bg-primary pt-12 pb-8 px-6 rounded-b-[2rem] print:rounded-none">
         <Link href="/athletes" className="print:hidden">
           <Button variant="ghost" size="icon" className="mb-4 -ml-2 text-white">
@@ -165,7 +169,6 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
       </div>
 
       <div className="px-4 -mt-6 space-y-6">
-        {/* Quick Actions */}
         <div className="flex flex-col gap-3 print:hidden">
           <div className="flex gap-2">
             <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
@@ -320,7 +323,6 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
           </Card>
         </div>
 
-        {/* Training Plans Section */}
         {plans.length > 0 && (
           <section className="space-y-4 print:hidden">
             <h2 className="text-lg font-headline font-bold flex items-center gap-2 px-1">
@@ -364,7 +366,6 @@ export default function AthleteDetailPage({ params }: { params: Promise<{ id: st
           </section>
         )}
 
-        {/* Coach Notes Section */}
         <section className="space-y-4 print:hidden">
           <h2 className="text-lg font-headline font-bold flex items-center gap-2 px-1">
             <StickyNote className="h-5 w-5 text-yellow-500" /> Private Coach Notes

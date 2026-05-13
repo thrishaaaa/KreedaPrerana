@@ -58,7 +58,15 @@ const generateTrainingPlanFlow = ai.defineFlow(
     outputSchema: TrainingPlanOutputSchema,
   },
   async input => {
-    const { output } = await trainingPlanPrompt(input);
-    return output!;
+    try {
+      const { output } = await trainingPlanPrompt(input);
+      if (!output) {
+        throw new Error('AI failed to generate a plan. Please try again.');
+      }
+      return output;
+    } catch (error: any) {
+      console.error('Genkit Error:', error);
+      throw error;
+    }
   }
 );
