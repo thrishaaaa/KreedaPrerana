@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { User, Timer, Trophy, BrainCircuit, LayoutDashboard } from "lucide-react";
+import { User, Timer, Trophy, BrainCircuit, LayoutDashboard, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -10,7 +11,7 @@ const NAV_ITEMS = [
   { label: "Athletes", icon: User, href: "/athletes" },
   { label: "Logger", icon: Timer, href: "/logger" },
   { label: "Board", icon: Trophy, href: "/leaderboard" },
-  { label: "Scout", icon: BrainCircuit, href: "/ai-scout" },
+  { label: "Success", icon: Sparkles, href: "/success-stories" },
 ];
 
 export function BottomNav() {
@@ -25,7 +26,7 @@ export function BottomNav() {
             key={item.href}
             href={item.href}
             className={cn(
-              "flex flex-col items-center justify-center w-full h-full transition-colors",
+              "flex flex-col items-center justify-center w-full h-full transition-colors relative",
               isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}
           >

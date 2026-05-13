@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { BottomNav } from "@/components/BottomNav";
 import { db, Athlete, Trial, QUOTES, MOCK_NEWS, MOCK_SCHOLARSHIPS } from "@/app/lib/db";
-import { Trophy, Users, History, Zap, Newspaper, GraduationCap, Quote } from "lucide-react";
+import { Trophy, Users, History, Zap, Newspaper, GraduationCap, Quote, Sparkles, BrainCircuit } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 
@@ -16,7 +17,6 @@ export default function DashboardPage() {
   useEffect(() => {
     setAthletes(db.getAthletes());
     setTrials(db.getTrials());
-    // Random quote on load
     setQuote(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
   }, []);
 
@@ -54,6 +54,22 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-4">
+        <Link href="/success-stories" className="col-span-2">
+          <Card className="bg-gradient-to-r from-primary/20 to-accent/10 border-none hover:opacity-90 transition-opacity">
+            <CardContent className="p-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-primary h-10 w-10 rounded-full flex items-center justify-center">
+                  <Sparkles className="h-5 w-5 text-primary-foreground" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold font-headline uppercase">Victory Stories</h3>
+                  <p className="text-[10px] text-muted-foreground">Learn from rural legends</p>
+                </div>
+              </div>
+              <Trophy className="h-5 w-5 text-primary opacity-50" />
+            </CardContent>
+          </Card>
+        </Link>
         <Link href="/news">
           <Card className="bg-card border-none hover:bg-secondary/50 transition-colors">
             <CardContent className="p-4 flex flex-col items-center text-center">
@@ -62,11 +78,11 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
         </Link>
-        <Link href="/scholarships">
+        <Link href="/ai-scout">
           <Card className="bg-card border-none hover:bg-secondary/50 transition-colors">
             <CardContent className="p-4 flex flex-col items-center text-center">
-              <GraduationCap className="h-5 w-5 text-green-400 mb-2" />
-              <span className="text-[10px] font-bold uppercase">Scholarships</span>
+              <BrainCircuit className="h-5 w-5 text-purple-400 mb-2" />
+              <span className="text-[10px] font-bold uppercase">AI Analysis</span>
             </CardContent>
           </Card>
         </Link>
@@ -85,7 +101,7 @@ export default function DashboardPage() {
           </Card>
         ) : (
           <div className="space-y-3">
-            {trials.slice(-5).reverse().map((trial) => {
+            {trials.slice(-3).reverse().map((trial) => {
               const athlete = athletes.find(a => a.id === trial.athleteId);
               return (
                 <div key={trial.id} className="flex items-center justify-between bg-card p-3 rounded-lg border border-border shadow-sm">
