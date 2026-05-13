@@ -38,7 +38,6 @@ export async function aiPerformanceInsight(input: AiPerformanceInsightInput): Pr
 
 const prompt = ai.definePrompt({
   name: 'aiPerformanceInsightPrompt',
-  model: 'googleai/gemini-1.5-flash',
   input: {schema: AiPerformanceInsightInputSchema},
   output: {schema: AiPerformanceInsightOutputSchema},
   prompt: `You are an AI potential scout for young athletes. Your goal is to analyze the provided trial data for an athlete and identify their specific strengths and areas for improvement. You should also provide an overall talent profile analysis and suggest targeted drills.

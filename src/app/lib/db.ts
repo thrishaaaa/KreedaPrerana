@@ -78,9 +78,9 @@ const STORAGE_KEYS = {
   PLANS: 'kp_training_plans',
 };
 
-// Seed Data - 10 per core sport
+// Seed Data - Exactly 10 per core sport as requested
 const MOCK_ATHLETES: Athlete[] = [
-  // Cricket
+  // Cricket (10)
   { id: 'c1', name: 'Arjun Singh', age: 15, sport: 'Cricket', school: 'Rampur High', createdAt: new Date().toISOString() },
   { id: 'c2', name: 'Rahul Patel', age: 14, sport: 'Cricket', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
   { id: 'c3', name: 'Sachin Patil', age: 16, sport: 'Cricket', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
@@ -92,7 +92,7 @@ const MOCK_ATHLETES: Athlete[] = [
   { id: 'c9', name: 'Jasprit B.', age: 16, sport: 'Cricket', school: 'Rampur High', createdAt: new Date().toISOString() },
   { id: 'c10', name: 'Hardik P.', age: 16, sport: 'Cricket', school: 'Model School', createdAt: new Date().toISOString() },
   
-  // Kabaddi
+  // Kabaddi (10)
   { id: 'k1', name: 'Amit Kumar', age: 16, sport: 'Kabaddi', school: 'Rampur High', createdAt: new Date().toISOString() },
   { id: 'k2', name: 'Pardeep N.', age: 17, sport: 'Kabaddi', school: 'Model School', createdAt: new Date().toISOString() },
   { id: 'k3', name: 'Anup Singh', age: 16, sport: 'Kabaddi', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
@@ -104,7 +104,7 @@ const MOCK_ATHLETES: Athlete[] = [
   { id: 'k9', name: 'Pawan S.', age: 17, sport: 'Kabaddi', school: 'Model School', createdAt: new Date().toISOString() },
   { id: 'k10', name: 'Siddharth D.', age: 16, sport: 'Kabaddi', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
 
-  // Athletics
+  // Athletics (10)
   { id: 'a1', name: 'Neeraj C.', age: 17, sport: 'Athletics', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
   { id: 'a2', name: 'Hima Das Jr.', age: 15, sport: 'Athletics', school: 'Rampur High', createdAt: new Date().toISOString() },
   { id: 'a3', name: 'Dutee C.', age: 16, sport: 'Athletics', school: 'Model School', createdAt: new Date().toISOString() },

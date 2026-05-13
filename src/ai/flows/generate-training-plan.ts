@@ -8,7 +8,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 
 const TrainingPlanInputSchema = z.object({
   athleteName: z.string(),
@@ -31,7 +31,6 @@ export async function generateTrainingPlan(input: TrainingPlanInput): Promise<Tr
 
 const trainingPlanPrompt = ai.definePrompt({
   name: 'trainingPlanPrompt',
-  model: 'googleai/gemini-1.5-flash',
   input: { schema: TrainingPlanInputSchema },
   output: { schema: TrainingPlanOutputSchema },
   prompt: `You are an expert sports coach helping young athletes in rural India. Generate a simple, personalized week-by-week training plan for {{{athleteName}}}.
@@ -71,7 +70,7 @@ const generateTrainingPlanFlow = ai.defineFlow(
       const isModelIssue = error.message?.includes('404') || error.message?.includes('not found');
       
       if (isCapacityIssue || isModelIssue) {
-        throw new Error('The AI service is temporarily busy. Please try again in 10-15 seconds.');
+        throw new Error('The AI service is currently under high demand or adjusting. Please wait 10 seconds and try again.');
       }
       throw error;
     }
