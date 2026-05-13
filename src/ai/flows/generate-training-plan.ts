@@ -31,6 +31,7 @@ export async function generateTrainingPlan(input: TrainingPlanInput): Promise<Tr
 
 const trainingPlanPrompt = ai.definePrompt({
   name: 'trainingPlanPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: TrainingPlanInputSchema },
   output: { schema: TrainingPlanOutputSchema },
   prompt: `You are an expert sports coach helping young athletes in rural India. Generate a simple, personalized week-by-week training plan for {{{athleteName}}}.
@@ -66,6 +67,10 @@ const generateTrainingPlanFlow = ai.defineFlow(
       return output;
     } catch (error: any) {
       console.error('Genkit Error:', error);
+      // Re-throw a more user-friendly error if it's a known service issue
+      if (error.message?.includes('503') || error.message?.includes('404')) {
+        throw new Error('The AI service is currently adjusting capacity. Please wait 10 seconds and try again.');
+      }
       throw error;
     }
   }

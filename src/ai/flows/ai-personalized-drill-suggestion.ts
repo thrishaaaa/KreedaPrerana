@@ -44,6 +44,7 @@ export async function suggestPersonalizedDrills(
 
 const personalizedDrillPrompt = ai.definePrompt({
   name: 'personalizedDrillPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: PersonalizedDrillSuggestionInputSchema},
   output: {schema: PersonalizedDrillSuggestionOutputSchema},
   prompt: `You are an expert sports coach specializing in developing young athletes. Your task is to recommend personalized training drills based on an athlete's performance analysis.
