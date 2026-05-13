@@ -78,17 +78,54 @@ const STORAGE_KEYS = {
   PLANS: 'kp_training_plans',
 };
 
-// Seed Data
+// Seed Data - 10 per core sport
 const MOCK_ATHLETES: Athlete[] = [
+  // Cricket
   { id: 'c1', name: 'Arjun Singh', age: 15, sport: 'Cricket', school: 'Rampur High', createdAt: new Date().toISOString() },
-  { id: 'c2', name: 'Rahul Dravid Jr.', age: 14, sport: 'Cricket', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
+  { id: 'c2', name: 'Rahul Patel', age: 14, sport: 'Cricket', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
   { id: 'c3', name: 'Sachin Patil', age: 16, sport: 'Cricket', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
+  { id: 'c4', name: 'Ishant Sharma', age: 15, sport: 'Cricket', school: 'Rampur High', createdAt: new Date().toISOString() },
+  { id: 'c5', name: 'Rohit K.', age: 16, sport: 'Cricket', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'c6', name: 'Virat B.', age: 14, sport: 'Cricket', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
+  { id: 'c7', name: 'Shubman G.', age: 15, sport: 'Cricket', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
+  { id: 'c8', name: 'Rishabh P.', age: 15, sport: 'Cricket', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'c9', name: 'Jasprit B.', age: 16, sport: 'Cricket', school: 'Rampur High', createdAt: new Date().toISOString() },
+  { id: 'c10', name: 'Hardik P.', age: 16, sport: 'Cricket', school: 'Model School', createdAt: new Date().toISOString() },
+  
+  // Kabaddi
   { id: 'k1', name: 'Amit Kumar', age: 16, sport: 'Kabaddi', school: 'Rampur High', createdAt: new Date().toISOString() },
+  { id: 'k2', name: 'Pardeep N.', age: 17, sport: 'Kabaddi', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'k3', name: 'Anup Singh', age: 16, sport: 'Kabaddi', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
+  { id: 'k4', name: 'Deepak H.', age: 15, sport: 'Kabaddi', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
+  { id: 'k5', name: 'Manjeet C.', age: 17, sport: 'Kabaddi', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'k6', name: 'Sandeep N.', age: 16, sport: 'Kabaddi', school: 'Rampur High', createdAt: new Date().toISOString() },
+  { id: 'k7', name: 'Rahul C.', age: 16, sport: 'Kabaddi', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'k8', name: 'Naveen K.', age: 15, sport: 'Kabaddi', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
+  { id: 'k9', name: 'Pawan S.', age: 17, sport: 'Kabaddi', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'k10', name: 'Siddharth D.', age: 16, sport: 'Kabaddi', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
+
+  // Athletics
   { id: 'a1', name: 'Neeraj C.', age: 17, sport: 'Athletics', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
+  { id: 'a2', name: 'Hima Das Jr.', age: 15, sport: 'Athletics', school: 'Rampur High', createdAt: new Date().toISOString() },
+  { id: 'a3', name: 'Dutee C.', age: 16, sport: 'Athletics', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'a4', name: 'Milka S.', age: 17, sport: 'Athletics', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
+  { id: 'a5', name: 'PT Usha Jr.', age: 14, sport: 'Athletics', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
+  { id: 'a6', name: 'Avinash S.', age: 16, sport: 'Athletics', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'a7', name: 'Tajinder P.', age: 17, sport: 'Athletics', school: 'Rampur High', createdAt: new Date().toISOString() },
+  { id: 'a8', name: 'Anju Bobby', age: 16, sport: 'Athletics', school: 'Vikas Vidhyalaya', createdAt: new Date().toISOString() },
+  { id: 'a9', name: 'Tejaswin S.', age: 15, sport: 'Athletics', school: 'Model School', createdAt: new Date().toISOString() },
+  { id: 'a10', name: 'M Sreeshankar', age: 16, sport: 'Athletics', school: 'Zilla Parishad School', createdAt: new Date().toISOString() },
 ];
 
 const MOCK_TRIALS: Trial[] = MOCK_ATHLETES.flatMap(a => [
-  { id: `t-${a.id}-1`, athleteId: a.id, type: a.sport === 'Cricket' ? 'Bowling Speed' : 'Sprint 100m', value: a.sport === 'Cricket' ? 110 + Math.random() * 20 : 12 + Math.random() * 3, unit: a.sport === 'Cricket' ? 'km/h' : 's', date: new Date().toISOString() },
+  { 
+    id: `t-${a.id}-1`, 
+    athleteId: a.id, 
+    type: a.sport === 'Cricket' ? 'Bowling Speed' : 'Sprint 100m', 
+    value: a.sport === 'Cricket' ? 105 + Math.random() * 25 : 11.5 + Math.random() * 3, 
+    unit: a.sport === 'Cricket' ? 'km/h' : 's', 
+    date: new Date().toISOString() 
+  },
 ]);
 
 export const MOCK_NEWS: NewsItem[] = [

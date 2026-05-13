@@ -67,12 +67,11 @@ const generateTrainingPlanFlow = ai.defineFlow(
       return output;
     } catch (error: any) {
       console.error('Genkit Error:', error);
-      // Re-throw a more user-friendly error if it's a known service issue
       const isCapacityIssue = error.message?.includes('503') || error.message?.includes('429');
       const isModelIssue = error.message?.includes('404') || error.message?.includes('not found');
       
       if (isCapacityIssue || isModelIssue) {
-        throw new Error('The AI service is currently under high demand or adjusting. Please wait 10 seconds and try again.');
+        throw new Error('The AI service is temporarily busy. Please try again in 10-15 seconds.');
       }
       throw error;
     }
