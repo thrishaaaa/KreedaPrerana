@@ -58,7 +58,7 @@ const generateTrainingPlanFlow = ai.defineFlow(
     inputSchema: TrainingPlanInputSchema,
     outputSchema: TrainingPlanOutputSchema,
   },
-  async input => {
+  async (input) => {
     try {
       const { output } = await trainingPlanPrompt(input);
       if (!output) {
@@ -68,8 +68,11 @@ const generateTrainingPlanFlow = ai.defineFlow(
     } catch (error: any) {
       console.error('Genkit Error:', error);
       // Re-throw a more user-friendly error if it's a known service issue
-      if (error.message?.includes('503') || error.message?.includes('404')) {
-        throw new Error('The AI service is currently adjusting capacity. Please wait 10 seconds and try again.');
+      const isCapacityIssue = error.message?.includes('503') || error.message?.includes('429');
+      const isModelIssue = error.message?.includes('404') || error.message?.includes('not found');
+      
+      if (isCapacityIssue || isModelIssue) {
+        throw new Error('The AI service is currently under high demand or adjusting. Please wait 10 seconds and try again.');
       }
       throw error;
     }

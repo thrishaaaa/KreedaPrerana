@@ -65,7 +65,13 @@ const personalizedDrillSuggestionFlow = ai.defineFlow(
     outputSchema: PersonalizedDrillSuggestionOutputSchema,
   },
   async input => {
-    const {output} = await personalizedDrillPrompt(input);
-    return output!;
+    try {
+      const {output} = await personalizedDrillPrompt(input);
+      if (!output) throw new Error('Drill suggestion failed.');
+      return output;
+    } catch (error: any) {
+      console.error('AI Personalized Drill Error:', error);
+      throw error;
+    }
   }
 );

@@ -67,7 +67,13 @@ const aiPerformanceInsightFlow = ai.defineFlow(
     outputSchema: AiPerformanceInsightOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    try {
+      const {output} = await prompt(input);
+      if (!output) throw new Error('AI Insight generation failed.');
+      return output;
+    } catch (error: any) {
+      console.error('AI Performance Insight Error:', error);
+      throw error;
+    }
   }
 );
